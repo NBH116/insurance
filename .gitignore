@@ -1,0 +1,39 @@
+# ---- 依赖 ----
+node_modules/
+.pnp
+.pnp.js
+
+# ---- 构建产物 ----
+dist/
+build/
+*.tsbuildinfo
+
+# ---- 环境变量与密钥（不要提交真实凭据） ----
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+deploy/milvus/user.yaml
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- 日志与系统临时文件 ----
+*.log
+logs/
+.DS_Store
+Thumbs.db
+
+# ---- IDE 个人/工程配置（由 PyCharm 自动生成，不入库） ----
+.idea/
+.vscode/
