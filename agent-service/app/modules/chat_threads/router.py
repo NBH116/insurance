@@ -22,3 +22,11 @@ async def create_chat_thread(
         service: ChatThreadService = Depends(get_chatThread_service)
 ):
     return await service.add(int(user_id), request.title)
+
+
+@router.get("", response_model=list[ChatThreadResponse])
+async def get_chat_threads(
+        user_id: Annotated[str | None, Header(alias="X-User-Id")],
+        service: ChatThreadService = Depends(get_chatThread_service)
+):
+    return await service.list_by_user_id(int(user_id))
