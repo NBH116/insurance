@@ -22,7 +22,7 @@ const CATEGORY_OPTIONS: Array<{ label: string; value: CategoryFilter }> = [
   { label: '意外险', value: 'accident' },
 ];
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 6;
 
 interface HomePageProps {
   session: AuthSession | null;

@@ -32,8 +32,12 @@ app = FastAPI(
 )
 
 from app.modules.product.router import router as product_router
+from app.modules.chat_threads.router import router as chat_threads_router
+
 
 app.include_router(product_router)
+app.include_router(chat_threads_router)
+
 
 @app.get("/healthy")
 async def read_healthy() -> dict[str, str]:
