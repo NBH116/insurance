@@ -1,3 +1,5 @@
+import uuid
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,7 +18,14 @@ class ChatThreadRepository:
         result = await self.session.execute(
             select(ChatThread)
             .where(ChatThread.user_id == user_id)
-            .order_by(ChatThread.updated_at.desc(),ChatThread.created_at.desc())
+            .order_by(ChatThread.updated_at.desc(), ChatThread.created_at.desc())
         )
         return result.scalars().all()
 
+    async def required_owner(self, user_id: int, id: str):
+        result = await self.session.scalar(
+            select(ChatThread)
+            .where(ChatThread.user_id == user_id)
+            .where(ChatThread.id == id)
+        )
+        return result

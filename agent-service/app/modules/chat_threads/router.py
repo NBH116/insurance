@@ -30,3 +30,13 @@ async def get_chat_threads(
         service: ChatThreadService = Depends(get_chatThread_service)
 ):
     return await service.list_by_user_id(int(user_id))
+
+
+@router.patch("/{thread_id}", response_model=ChatThreadResponse)
+async def update_chat_thread(
+        thread_id: str,
+        request: ChatThreadCreate,
+        user_id: Annotated[str | None, Header(alias="X-User-Id")],
+        service: ChatThreadService = Depends(get_chatThread_service)
+):
+    return await service.update_title(thread_id, int(user_id), request.title)

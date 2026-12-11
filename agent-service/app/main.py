@@ -1,8 +1,13 @@
 from contextlib import asynccontextmanager
 
+from starlette.responses import JSONResponse
+
 from app.core.logging import configure_logging, get_logger
 from app.core.config import settings
-from fastapi import FastAPI
+from app.core.exceptions import ApplicationError
+
+
+from fastapi import FastAPI, Request
 import uvicorn
 
 # 配置日志
@@ -34,7 +39,6 @@ app = FastAPI(
 from app.modules.product.router import router as product_router
 from app.modules.chat_threads.router import router as chat_threads_router
 
-
 app.include_router(product_router)
 app.include_router(chat_threads_router)
 
@@ -43,6 +47,18 @@ app.include_router(chat_threads_router)
 async def read_healthy() -> dict[str, str]:
     logger.info("Healthy check")
     return {"message": "Healthy"}
+
+
+@app.exception_handler(ApplicationError)
+async def chat_thread_exception_handler(request: Request, exc: ApplicationError):
+    logger.error(f"处理异常，请求路径：{request.url}，异常信息：{exc}")
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "code": exc.code,
+            "message": exc.message
+        }
+    )
 
 
 if __name__ == '__main__':
