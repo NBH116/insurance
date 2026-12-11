@@ -3,7 +3,7 @@ import {
   LoginOutlined,
   SafetyCertificateOutlined,
 } from '@ant-design/icons';
-import { Alert, Button, Empty, Modal, Segmented, Skeleton } from 'antd';
+import { Alert, Button, Empty, Modal, Pagination, Segmented, Skeleton } from 'antd';
 import { useEffect, useState } from 'react';
 
 import { listProducts } from './api';
@@ -22,6 +22,8 @@ const CATEGORY_OPTIONS: Array<{ label: string; value: CategoryFilter }> = [
   { label: '意外险', value: 'accident' },
 ];
 
+const PAGE_SIZE = 9;
+
 interface HomePageProps {
   session: AuthSession | null;
   initialAuthOpen?: boolean;
@@ -39,6 +41,8 @@ export function HomePage({
 }: HomePageProps) {
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [products, setProducts] = useState<Product[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [authOpen, setAuthOpen] = useState(initialAuthOpen);
@@ -50,8 +54,11 @@ export function HomePage({
     const controller = new AbortController();
     setLoading(true);
     setError(null);
-    listProducts(category, controller.signal)
-      .then(setProducts)
+    listProducts(category, controller.signal, page, PAGE_SIZE)
+      .then((result) => {
+        setProducts(result.items);
+        setTotal(result.total);
+      })
       .catch((reason) => {
         if (reason instanceof DOMException && reason.name === 'AbortError') return;
         setError(reason instanceof Error ? reason.message : '产品加载失败');
@@ -60,7 +67,7 @@ export function HomePage({
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [category, reloadKey]);
+  }, [category, page, reloadKey]);
 
   function openAuth(continueToAdvisor = false) {
     setConsultAfterLogin(continueToAdvisor);
@@ -128,13 +135,16 @@ export function HomePage({
               <h2>保险产品</h2>
               <p>根据保障需求选择合适的产品类型</p>
             </div>
-            <span>{loading ? '正在加载' : `共 ${products.length} 款产品`}</span>
+            <span>{loading ? '正在加载' : `共 ${total} 款产品`}</span>
           </div>
           <div className="category-filter" aria-label="按保险类型筛选">
             <Segmented<CategoryFilter>
               value={category}
               options={CATEGORY_OPTIONS}
-              onChange={setCategory}
+              onChange={(value) => {
+                setCategory(value);
+                setPage(1);
+              }}
             />
           </div>
 
@@ -164,6 +174,17 @@ export function HomePage({
           ) : (
             <Empty description="该类型暂时没有可展示的产品" />
           )}
+          {!loading && total > PAGE_SIZE ? (
+            <div className="products-pagination">
+              <Pagination
+                current={page}
+                pageSize={PAGE_SIZE}
+                total={total}
+                showSizeChanger={false}
+                onChange={setPage}
+              />
+            </div>
+          ) : null}
         </section>
 
         <section className="service-strip" id="service">

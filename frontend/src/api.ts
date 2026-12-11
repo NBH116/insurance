@@ -81,16 +81,55 @@ async function agentRequest<T>(
   return response.json() as Promise<T>;
 }
 
-export function listProducts(
+export interface PageResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+type RawProduct = Omit<
+  Product,
+  'min_premium' | 'max_premium' | 'description' | 'target_group' | 'highlights'
+> & {
+  min_premium?: number | string | null;
+  max_premium?: number | string | null;
+  description?: string | null;
+  target_group?: string | null;
+  highlights?: string[] | null;
+};
+
+function normalizeProduct(raw: RawProduct): Product {
+  return {
+    ...raw,
+    description: raw.description ?? '',
+    target_group: raw.target_group ?? '',
+    highlights: Array.isArray(raw.highlights) ? raw.highlights : [],
+    min_premium:
+      raw.min_premium === null || raw.min_premium === undefined ? 0 : Number(raw.min_premium),
+    max_premium:
+      raw.max_premium === null || raw.max_premium === undefined ? null : Number(raw.max_premium),
+  };
+}
+
+export async function listProducts(
   category: InsuranceCategory | 'all',
   signal?: AbortSignal,
-): Promise<Product[]> {
-  const params = new URLSearchParams();
+  page = 1,
+  pageSize = 20,
+): Promise<PageResult<Product>> {
+  const params = new URLSearchParams({
+    page: String(page),
+    page_size: String(pageSize),
+  });
   if (category !== 'all') {
     params.set('category', category);
   }
-  const query = params.toString();
-  return request<Product[]>(`/products${query ? `?${query}` : ''}`, { signal });
+  const result = await request<PageResult<RawProduct>>(`/products?${params.toString()}`, { signal });
+  return {
+    ...result,
+    items: (result.items ?? []).map(normalizeProduct),
+  };
 }
 
 export function markPlanItemInsured(
