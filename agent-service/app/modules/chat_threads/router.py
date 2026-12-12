@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends, Header, status, Response
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -40,3 +40,13 @@ async def update_chat_thread(
         service: ChatThreadService = Depends(get_chatThread_service)
 ):
     return await service.update_title(thread_id, int(user_id), request.title)
+
+
+@router.delete("/{thread_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_chat_thread(
+        thread_id: str,
+        user_id: Annotated[str | None, Header(alias="X-User-Id")],
+        service: ChatThreadService = Depends(get_chatThread_service)
+) -> Response:
+    await service.delete(int(user_id), thread_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -32,3 +32,10 @@ class ChatThreadService:
             await self.session.refresh(chat_thread)
 
             return chat_thread
+
+    async def delete(self, user_id: int, thread_id: str):
+        async with self.session.begin():
+            chat_thread = await self.repository.required_owner(user_id, thread_id)
+            if not chat_thread:
+                raise ChatThreadException()
+            await self.repository.delete(chat_thread)
