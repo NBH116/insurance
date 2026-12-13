@@ -6,9 +6,10 @@ from app.core.logging import configure_logging, get_logger
 from app.core.config import settings
 from app.core.exceptions import ApplicationError
 
-
 from fastapi import FastAPI, Request
 import uvicorn
+import sys
+
 
 # 配置日志
 configure_logging(settings.logging.level)
@@ -21,12 +22,15 @@ logger = get_logger(__name__)
 async def lifespan(app: FastAPI):
     logger.info(f"【{settings.app.name}】应用启动中...")
     from app.infra.database import check_database, close_database
+    from app.infra.checkpointer import init_checkpointer, close_checkpointer
     try:
         await check_database()
+        await init_checkpointer()
         yield
     finally:
         logger.info("应用关闭中... ")
         await close_database()
+        await close_checkpointer()
 
 
 # 初始化FastAPI
@@ -66,5 +70,6 @@ if __name__ == '__main__':
         "app.main:app",
         host=settings.app.host,
         port=settings.app.port,
-        reload=False
+        reload=False,
+        loop="asyncio:SelectorEventLoop" if sys.platform == "win32" else "auto"
     )
