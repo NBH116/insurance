@@ -62,6 +62,9 @@ class LLMSettings(EnvSettings):
     api_key: str = Field(alias="DEEPSEEK_API_KEY")
     chat_model: str = Field(alias="CHAT_MODEL", default="deepseek-v4-flash")
 
+    dashscope_model: str = Field(alias="DASHSCOPE_MODEL", default="qwen-plus")
+    dashscope_api_key: str = Field(alias="DASHSCOPE_API_KEY")
+    dashscope_base_url: str = Field(alias="DASHSCOPE_BASE_URL")
 
 class LoggingSettings(EnvSettings):
     """日志相关配置"""
