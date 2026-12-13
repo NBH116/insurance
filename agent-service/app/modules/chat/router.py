@@ -1,0 +1,24 @@
+from fastapi import APIRouter, Depends, Request, Header
+from sqlalchemy.ext.asyncio import AsyncSession
+from typing import Annotated
+
+from app.infra.database import get_session
+
+from app.modules.chat.schemas import ChatRequest
+from app.modules.chat.service import ChatService
+
+router = APIRouter(prefix="/api/v1/chat", tags=["与AI对话接口"])
+
+
+async def get_chat_service(request: Request, session: AsyncSession = Depends(get_session)):
+    agent = request.app.state.agent
+    return ChatService(session, agent)
+
+
+@router.post("")
+async def chat(
+        request: ChatRequest,
+        user_id: Annotated[str | None, Header(alias="X-User-Id")],
+        service: ChatService = Depends(get_chat_service)
+):
+    return await service.chat(int(user_id), request)

@@ -26,7 +26,7 @@ async def lifespan(app: FastAPI):
     try:
         await check_database()
         checkpointer = await init_checkpointer()
-        agent = await init_insurance_advisor_agent(checkpointer)
+        app.state.agent = await init_insurance_advisor_agent(checkpointer)
         yield
     finally:
         logger.info("应用关闭中... ")
@@ -43,9 +43,12 @@ app = FastAPI(
 
 from app.modules.product.router import router as product_router
 from app.modules.chat_threads.router import router as chat_threads_router
+from app.modules.chat.router import router as chat_router
+
 
 app.include_router(product_router)
 app.include_router(chat_threads_router)
+app.include_router(chat_router)
 
 
 @app.get("/healthy")
