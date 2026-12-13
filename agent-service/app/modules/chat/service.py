@@ -1,3 +1,4 @@
+from fastapi.sse import ServerSentEvent
 from langchain_core.messages import HumanMessage
 from langgraph.graph.state import CompiledStateGraph
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,9 +23,14 @@ class ChatService:
         # 组织消息和id调用agent进行chat
         message = {"message": [HumanMessage(content=request.message)]}  #
         config = {"configurable": {"thread_id": request.thread_id}}
-        response = await self.agent.ainvoke(
+        stream = await self.agent.astream_events(
             message,
-            config
+            config,
+            version="v3"
         )
 
-        return response["messages"][-1].content
+        async for message in stream.messages:
+            async for chunk in message.text:
+                yield ServerSentEvent(data=chunk, event="message")
+
+        yield ServerSentEvent(data="END", event="done")
