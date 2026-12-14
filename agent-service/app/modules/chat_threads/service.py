@@ -41,6 +41,9 @@ class ChatThreadService:
             chat_thread = await self.repository.required_owner(user_id, thread_id)
             if not chat_thread:
                 raise ChatThreadException()
+            # 删除会话历史信息
+            await self.agent.checkpointer.adelete_thread(thread_id)
+            # 删除会话
             await self.repository.delete(chat_thread)
 
     # 获取会话历史
