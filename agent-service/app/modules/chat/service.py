@@ -21,7 +21,7 @@ class ChatService:
             raise ChatThreadException
 
         # 组织消息和id调用agent进行chat
-        message = {"message": [HumanMessage(content=request.message)]}  #
+        message = {"messages": [HumanMessage(content=request.message)]}
         config = {"configurable": {"thread_id": request.thread_id}}
         stream = await self.agent.astream_events(
             message,
