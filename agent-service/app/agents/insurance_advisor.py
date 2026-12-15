@@ -2,6 +2,7 @@ from langchain.agents import create_agent
 from langchain.chat_models import init_chat_model
 from app.core.config import settings
 from app.infra.checkpointer import AsyncPostgresSaver
+from app.agents.tools import query_candidate_products
 
 SYSTEM_PROMPT = """
 你是“安心保”的智能保险顾问。
@@ -10,7 +11,8 @@ SYSTEM_PROMPT = """
 """
 
 async def init_insurance_advisor_agent(checkpointer: AsyncPostgresSaver):
-    """初始化保险顾问代理"""
+    """初始化保险顾问agent"""
+
     model = init_chat_model(
         model=settings.llm.dashscope_model,
         api_key=settings.llm.dashscope_api_key,
@@ -20,7 +22,7 @@ async def init_insurance_advisor_agent(checkpointer: AsyncPostgresSaver):
     )
 
     """定义工具"""
-    tools = []
+    tools = [query_candidate_products]
 
     """创建代理"""
     agent = create_agent(
